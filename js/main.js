@@ -594,6 +594,7 @@ const QUESTIONS = [
     };
     const setFromX = (clientX) => {
       const r = frame.getBoundingClientRect();
+      if (!r.width) return; // never divide by zero — would set --pos to NaN
       pos = Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100));
       apply();
     };

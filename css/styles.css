@@ -1077,7 +1077,7 @@ a.proof__rating .proof__ratingtxt { border-bottom: 1px solid rgba(255,255,255,0.
   position: relative;
   margin: 2.6rem auto 0;
   max-width: 1000px;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow-md);
