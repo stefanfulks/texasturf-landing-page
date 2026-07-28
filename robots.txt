@@ -1,0 +1,4 @@
+# Ad landing page on a *.vercel.app host — kept out of search so it cannot
+# compete with texasturfusa.com in brand results. Paid traffic is unaffected.
+User-agent: *
+Disallow: /
