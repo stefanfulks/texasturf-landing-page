@@ -1431,8 +1431,18 @@ html.capture-mode .hero__media img { animation: none; }
 }
 
 /* ---------- paired prize images (rendering + groomer) ---------- */
-.prize__stage--duo { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
-.prize__stage--duo .prize__img { max-width: 46%; }
+.prize__stage--duo { display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
+/* the rendering is the headline item ($2,500) — give it the weight;
+   the groomer rides along as the bonus */
+.prize__stage--duo [data-duo-render] {
+  flex: 0 1 56%;
+  max-width: 56%;
+  max-height: 128px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(16, 27, 18, 0.22);
+}
+.prize__stage--duo .prize__img:not([data-duo-render]) { max-width: 32%; max-height: 150px; }
 .prize__stage--duo .prize__img[hidden] { display: none; }
 .prize__plus[hidden] { display: none; }
 .prize__plus {
