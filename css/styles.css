@@ -353,27 +353,6 @@ html.js-anim .reveal:not(.is-in) {
 }
 
 /* ---------- stats ---------- */
-.stats { background: var(--green-dark); color: #fff; }
-.stats__grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1rem;
-  padding-top: clamp(2.6rem, 5vw, 4rem);
-  padding-bottom: clamp(2.6rem, 5vw, 4rem);
-}
-.stat { text-align: center; display: grid; gap: 0.4rem; align-content: start; }
-.stat__num {
-  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.stat__num--accent { color: var(--lime-bright); }
-.stat__label {
-  font-size: 0.78rem; font-weight: 600;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.66);
-}
 
 /* ---------- steps ---------- */
 .steps {
@@ -573,15 +552,6 @@ html.js-anim .reveal:not(.is-in) {
   color: var(--lime-ink);
   font-size: 0.82rem; font-weight: 900;
   line-height: 1;
-}
-.lead-step__n--sm {
-  width: 18px; height: 18px;
-  font-size: 0.64rem;
-  background: var(--ink-soft);
-  color: #fff;
-  display: inline-grid;
-  vertical-align: middle;
-  margin-right: 0.15rem;
 }
 
 /* breathing room above each later step so it never crowds the field above */
@@ -1130,15 +1100,6 @@ a.proof__rating .proof__ratingtxt { border-bottom: 1px solid rgba(255,255,255,0.
   max-width: 62ch;
 }
 .proof__claim b { color: #fff; font-weight: 700; }
-.proof__link {
-  font-size: 0.9rem; font-weight: 700;
-  color: var(--lime-bright);
-  white-space: nowrap;
-  border-bottom: 1px solid rgba(135, 231, 26, 0.4);
-  padding-bottom: 1px;
-  transition: color 0.2s, border-color 0.2s;
-}
-.proof__link:hover { color: #fff; border-color: #fff; }
 
 /* star row inside the capture card */
 .lead-proof {
@@ -1258,7 +1219,6 @@ a.proof__rating .proof__ratingtxt { border-bottom: 1px solid rgba(255,255,255,0.
   .cards { grid-template-columns: repeat(2, 1fr); }
   .steps { grid-template-columns: repeat(2, 1fr); row-gap: 2.6rem; }
   .step:not(:last-child)::before { display: none; }
-  .stats__grid { grid-template-columns: repeat(3, 1fr); row-gap: 2rem; }
 }
 @media (max-width: 960px) {
   .why, .area { grid-template-columns: 1fr; }
@@ -1272,8 +1232,6 @@ a.proof__rating .proof__ratingtxt { border-bottom: 1px solid rgba(255,255,255,0.
 @media (max-width: 640px) {
   .cards { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
-  .stats__grid { grid-template-columns: repeat(2, 1fr); }
-  .stat:last-child { grid-column: span 2; }
   .hero { min-height: 88svh; }
   .hero__trust-row { gap: 0.35rem 1.4rem; font-size: 0.74rem; }
   .footer__grid { grid-template-columns: 1fr; gap: 1.8rem; }
@@ -1438,7 +1396,6 @@ html.capture-mode .hero__media img { animation: none; }
 
 @media (max-width: 640px) {
   .calc__card { padding: 1.15rem 1.05rem; }
-  .calc__cards, .calc__acts, .quote__acts { grid-template-columns: 1fr; }
   .calc__apps { grid-template-columns: repeat(2, 1fr); }
   .calc__bands { grid-template-columns: 1fr; }
   .calc__sqrow { grid-template-columns: 1fr; }
@@ -1448,9 +1405,6 @@ html.capture-mode .hero__media img { animation: none; }
 @media print {
   body { background: #fff; }
   .header, .mmenu, .sticky-cta, .hero, .proof, .offers, .guarantees, .compare,
-  #services, #why, #process, #gallery, #area, .stats, .cta, .fullsite, .footer,
-  .calc__bar, .calc__count, .calc__back, .calc__restart, .quote__acts,
-  .quote__mailstatus, .skip-link { display: none !important; }
   .calc { padding: 0 !important; background: #fff !important; }
   .calc__card { box-shadow: none; border: 0; max-width: none; padding: 0; }
   .section__head { margin-bottom: 1rem; }
@@ -1528,6 +1482,48 @@ html.capture-mode .hero__media img { animation: none; }
 }
 
 /* ---------- before/after project tabs ---------- */
+
+
+.stats { background: var(--green-dark); color: #fff; }
+
+.stats__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+  padding-top: clamp(2.6rem, 5vw, 4rem);
+  padding-bottom: clamp(2.6rem, 5vw, 4rem);
+}
+
+.stat { text-align: center; display: grid; gap: 0.4rem; align-content: start; }
+
+.stat__num {
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__num--accent { color: var(--lime-bright); }
+
+.stat__label {
+  font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+  .stats__grid { grid-template-columns: repeat(3, 1fr); row-gap: 2rem; }
+
+  .stats__grid { grid-template-columns: repeat(2, 1fr); }
+
+  .stat:last-child { grid-column: span 2; }
+
+  #services, #why, #process, #gallery, #area, .stats, .cta, .fullsite, .footer,
+  .calc__bar, .calc__count, .calc__back, .calc__restart, .quote__acts,
+  .quote__mailstatus, .skip-link { display: none !important; }
+
+@media (max-width: 1080px) { .stats__grid { grid-template-columns: repeat(3, 1fr); row-gap: 2rem; } }
+@media (max-width: 620px)  { .stats__grid { grid-template-columns: repeat(2, 1fr); row-gap: 1.6rem; } }
+.stat__num--star { color: #ffc531; }
 
 /* ============================================================
    BEFORE / AFTER — three overlay sliders side by side
@@ -1617,3 +1613,20 @@ html.capture-mode .hero__media img { animation: none; }
 }
 .nextup[hidden] { display: none; }
 .nextup__fine { display: block; margin-top: 0.35rem; font-size: 0.8rem; color: #5f685f; }
+
+/* ---------- "finished booking?" step (only shown once they've used the calendar) ---------- */
+.book__done-btn {
+  display: block; width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.85em 1em;
+  border-radius: 12px;
+  border: 2px dashed rgba(107, 176, 11, 0.55);
+  background: rgba(107, 176, 11, 0.08);
+  font-size: 0.92rem; font-weight: 600;
+  color: var(--ink-soft);
+  transition: border-color 0.2s var(--ease), background 0.2s, transform 0.2s var(--ease);
+}
+.book__done-btn b { color: var(--lime-text); font-weight: 800; }
+.book__done-btn:hover { border-color: var(--lime); background: rgba(107,176,11,.14); transform: translateY(-2px); }
+.book__done-btn[hidden] { display: none; }
+.book__frame[hidden] { display: none; }

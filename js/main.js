@@ -65,35 +65,6 @@ if (PARAMS.has("capture")) docEl.classList.add("capture-mode");
 })();
 
 /* ------------------------------------------------------------
-   Counters
-   ------------------------------------------------------------ */
-(function counters() {
-  const els = document.querySelectorAll("[data-count]");
-  if (!els.length) return;
-
-  const run = (el) => {
-    const end = parseInt(el.dataset.count, 10);
-    const start = parseInt(el.dataset.start || "0", 10);
-    if (REDUCED) { el.textContent = end.toLocaleString("en-US"); return; }
-    const DUR = 1500;
-    const t0 = performance.now();
-    (function tick(now) {
-      const p = Math.min((now - t0) / DUR, 1);
-      const eased = 1 - Math.pow(1 - p, 4);
-      el.textContent = Math.round(start + (end - start) * eased).toLocaleString("en-US");
-      if (p < 1) requestAnimationFrame(tick);
-    })(t0);
-  };
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) { run(entry.target); io.unobserve(entry.target); }
-    });
-  }, { threshold: 0.6 });
-  els.forEach((el) => io.observe(el));
-})();
-
-/* ------------------------------------------------------------
    Lead capture — project type unlocks the matching offer,
    then name + phone posts to /api/lead
    ------------------------------------------------------------ */
@@ -405,9 +376,17 @@ function icsDataUrl({ title, details, start, mins }) {
     const cGoogle = book.querySelector("[data-cal-google]");
     const cIcs = book.querySelector("[data-cal-ics]");
     const bNext = book.querySelector("[data-book-next]");
+    const bConfirmBtn = book.querySelector("[data-book-confirm]");
 
     function showConfirmed(title, sub, ev) {
       if (!confirmed) return;
+      // clear the calendar out entirely — seeing it after booking is what confused people
+      bFrame.innerHTML = "";
+      bFrame.hidden = true;
+      bAlt.hidden = true;
+      bTitle.textContent = "";
+      bSub.textContent = "";
+      if (bConfirmBtn) bConfirmBtn.hidden = true;
       cTitle.textContent = title;
       cSub.textContent = sub || "";
       if (ev && cGoogle && cIcs) {
@@ -457,6 +436,36 @@ function icsDataUrl({ title, details, start, mins }) {
       bAlt.hidden = kind !== "Discovery call";
       if (confirmed) confirmed.hidden = true;
       if (bNext) bNext.hidden = false;
+      bFrame.hidden = false;
+      if (bConfirmBtn) bConfirmBtn.hidden = true;
+
+      if (url) {
+        const done = () =>
+          showConfirmed(
+            "You’re booked.",
+            "Google has emailed your confirmation and added it to your calendar. We’ll text a " +
+              "reminder beforehand, and a TexasTurf specialist will be ready at your time."
+          );
+
+        // 1. if Google ever posts a completion event, use it
+        const onMsg = (e) => {
+          if (!/calendar\.google\.com$/.test(new URL(e.origin).hostname)) return;
+          const d = typeof e.data === "string" ? e.data : JSON.stringify(e.data || "");
+          if (/book|confirm|success/i.test(d)) { removeEventListener("message", onMsg); done(); }
+        };
+        addEventListener("message", onMsg);
+
+        // 2. otherwise surface a manual step, but only once they have actually
+        //    clicked into the calendar — so it can't be pressed by someone who never booked
+        const armed = () => {
+          if (document.activeElement === bFrame.querySelector("iframe") && bConfirmBtn) {
+            bConfirmBtn.hidden = false;
+            removeEventListener("blur", armed);
+          }
+        };
+        addEventListener("blur", armed);
+        if (bConfirmBtn) bConfirmBtn.onclick = done;
+      }
       lastKind = kind;
       show("book");
       book.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
