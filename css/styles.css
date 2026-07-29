@@ -630,13 +630,24 @@ html.js-anim .reveal:not(.is-in) {
   animation: reward-in 0.45s var(--ease) both;
 }
 .reward__body { min-width: 0; }
-.reward__img[hidden] { display: none; }
-.reward__img {
+.reward__media[hidden] { display: none; }
+.reward__media {
   flex: none;
+  display: flex; align-items: center; gap: 0.3rem;
+  animation: reward-pop 0.55s var(--ease) 0.1s both;
+}
+.reward__img {
   width: 74px; height: 74px;
   object-fit: contain;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
-  animation: reward-pop 0.55s var(--ease) 0.1s both;
+}
+/* two gifts side by side — the rendering reads better a touch wider */
+.reward__media--duo .reward__img { width: 58px; height: 58px; }
+.reward__media--duo .reward__img:first-child { width: 76px; border-radius: 6px; object-fit: cover; }
+.reward__plus {
+  font-size: 0.85rem; font-weight: 800;
+  color: var(--lime-bright);
+  opacity: 0.9;
 }
 @keyframes reward-pop {
   0%   { opacity: 0; transform: scale(0.55) rotate(-12deg); }
@@ -1543,3 +1554,101 @@ html.capture-mode .hero__media img { animation: none; }
 }
 /* only one image present → let it use the full stage */
 .prize__stage--duo:not(.is-duo) .prize__img { max-width: 84%; }
+
+/* ---------- post-submit confirmation / what happens next ---------- */
+.quote__got {
+  margin-bottom: 1.1rem;
+  padding: 0.9em 1em;
+  border-radius: 12px;
+  background: rgba(107, 176, 11, 0.12);
+  border: 1px solid rgba(107, 176, 11, 0.4);
+  font-size: 0.92rem; line-height: 1.5;
+  color: var(--green-deep);
+}
+.nextup {
+  margin-top: 1.1rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+}
+.nextup__title {
+  font-size: 0.7rem; font-weight: 800;
+  letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--lime-text);
+  margin-bottom: 0.5rem;
+}
+.nextup__list { display: grid; gap: 0.4rem; counter-reset: nx; }
+.nextup__list li {
+  position: relative; padding-left: 1.7rem;
+  font-size: 0.88rem; line-height: 1.45; color: var(--ink);
+  counter-increment: nx;
+}
+.nextup__list li::before {
+  content: counter(nx);
+  position: absolute; left: 0; top: 1px;
+  display: grid; place-items: center;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-size: 0.62rem; font-weight: 900;
+}
+.nextup__fine { margin-top: 0.6rem; font-size: 0.78rem; color: var(--ink-soft); }
+
+/* ---------- booking confirmation ---------- */
+.book__confirm { width: 100%; justify-content: center; margin-top: 0.9rem; }
+.book__confirm[hidden] { display: none; }
+.confirmed[hidden] { display: none; }
+.confirmed {
+  margin-top: 1rem;
+  padding: 1.3rem 1.1rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(107, 176, 11, 0.1);
+  border: 1.5px solid var(--lime);
+  text-align: center;
+  animation: reward-in 0.4s var(--ease) both;
+}
+.confirmed:focus { outline: none; }
+.confirmed__mark {
+  display: grid; place-items: center;
+  width: 46px; height: 46px; margin: 0 auto 0.7rem;
+  border-radius: 50%;
+  background: var(--lime); color: var(--lime-ink);
+  font-size: 1.4rem; font-weight: 900;
+}
+.confirmed__title { font-size: 1.2rem; font-weight: 800; color: var(--ink); }
+.confirmed__sub {
+  margin-top: 0.45rem; font-size: 0.92rem; line-height: 1.55;
+  color: var(--ink-soft); max-width: 42ch; margin-inline: auto;
+}
+.confirmed__cal { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.confirmed__cal[hidden] { display: none; }
+.confirmed__btn { justify-content: center; font-size: 0.88rem; }
+.confirmed__contact { margin-top: 0.9rem; font-size: 0.84rem; color: var(--ink-soft); }
+.confirmed__contact a { font-weight: 800; color: var(--lime-text); }
+@media (min-width: 520px) {
+  .confirmed__cal { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- before/after project tabs ---------- */
+.cmp-tabs {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;
+  margin-top: 2rem;
+}
+.cmp-tab {
+  padding: 0.55em 1.2em;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  font-size: 0.88rem; font-weight: 700;
+  color: var(--ink-soft);
+  transition: border-color 0.2s var(--ease), color 0.2s, background 0.2s, transform 0.2s var(--ease);
+}
+.cmp-tab:hover { border-color: var(--lime); color: var(--ink); transform: translateY(-2px); }
+.cmp-tab.is-on {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: #fff;
+}
+.compare__frame { margin-top: 1.2rem; }

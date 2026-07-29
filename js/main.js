@@ -104,26 +104,25 @@ const OFFERS = {
   "Residential Lawn / Landscape": {
     headline: "3D Luxury Landscape Design — a $2,500 value",
     fine: "Plus the TexasTurf Home Care Package. With a qualifying residential installation of $7,500+. Contents may vary.",
-    img: "assets/offers/groomer.png",
-    alt: "Power-grooming turf vacuum",
+    imgs: [
+      { src: "assets/offers/rendering.jpg", alt: "3D luxury landscape design rendering" },
+      { src: "assets/offers/groomer.png", alt: "Power-grooming turf vacuum" },
+    ],
   },
   "Pet Turf": {
     headline: "Complimentary ProVetLogic Pet Turf Care Package",
     fine: "With a qualifying pet-turf installation of $7,500+. Contents may vary.",
-    img: "assets/offers/provetlogic.png",
-    alt: "ProVetLogic turf cleaner and sprayer",
+    imgs: [{ src: "assets/offers/provetlogic.png", alt: "ProVetLogic turf cleaner and sprayer" }],
   },
   "Putting Green": {
     headline: "Up to a $1,000 Golf Galaxy gift card",
     fine: "$500 on qualifying projects $7,500–$14,999 · $1,000 on $15,000+. Based on signed contract amount; provided after the required project payment is collected.",
-    img: "assets/offers/giftcard.png",
-    alt: "Golf Galaxy gift cards",
+    imgs: [{ src: "assets/offers/giftcard.png", alt: "Golf Galaxy gift cards" }],
   },
   "Other / Not sure yet": {
     headline: "We’ll confirm your bonus package on the call",
     fine: "Tell us about the space and we’ll match your project to the right package.",
-    img: "",
-    alt: "",
+    imgs: [],
   },
 };
 
@@ -139,7 +138,7 @@ const OFFERS = {
     const reward = form.querySelector("[data-reward]");
     const rHeadline = form.querySelector("[data-reward-headline]");
     const rFine = form.querySelector("[data-reward-fine]");
-    const rImg = form.querySelector("[data-reward-img]");
+    const rMedia = form.querySelector("[data-reward-media]");
 
     const setStatus = (msg, kind) => {
       status.textContent = msg || "";
@@ -165,15 +164,27 @@ const OFFERS = {
         if (!offer || !reward) return;
         rHeadline.textContent = offer.headline;
         rFine.textContent = offer.fine;
-        if (rImg) {
-          if (offer.img) {
-            rImg.src = offer.img;
-            rImg.alt = offer.alt || "";
-            rImg.hidden = false;
-          } else {
-            rImg.hidden = true;
-            rImg.removeAttribute("src");
-          }
+        if (rMedia) {
+          rMedia.innerHTML = "";
+          const pics = offer.imgs || [];
+          pics.forEach((pic, i) => {
+            if (i) {
+              const plus = document.createElement("span");
+              plus.className = "reward__plus";
+              plus.setAttribute("aria-hidden", "true");
+              plus.textContent = "+";
+              rMedia.appendChild(plus);
+            }
+            const im = document.createElement("img");
+            im.className = "reward__img";
+            im.src = pic.src;
+            im.alt = pic.alt || "";
+            im.loading = "lazy";
+            im.decoding = "async";
+            rMedia.appendChild(im);
+          });
+          rMedia.hidden = pics.length === 0;
+          rMedia.classList.toggle("reward__media--duo", pics.length > 1);
         }
         reward.hidden = false;
         if (!REDUCED) {
@@ -315,6 +326,45 @@ const QUESTIONS = [
   },
 ];
 
+
+/* ------------------------------------------------------------
+   Add-to-calendar helpers. The booking calendar is a Google iframe,
+   so the page cannot see when a booking completes (cross-origin) —
+   Google emails the invite itself. These links let the visitor drop a
+   reminder on their own calendar for the callback we promised.
+   ------------------------------------------------------------ */
+function calDates(start, mins) {
+  const z = (n) => String(n).padStart(2, "0");
+  const fmt = (d) =>
+    d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + "T" +
+    z(d.getUTCHours()) + z(d.getUTCMinutes()) + "00Z";
+  return { s: fmt(start), e: fmt(new Date(start.getTime() + mins * 60000)) };
+}
+function googleCalUrl({ title, details, start, mins }) {
+  const d = calDates(start, mins);
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    details: details,
+    dates: d.s + "/" + d.e,
+    location: "TexasTurf · (512) 714-2243",
+  });
+  return "https://calendar.google.com/calendar/render?" + p.toString();
+}
+function icsDataUrl({ title, details, start, mins }) {
+  const d = calDates(start, mins);
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TexasTurf//EN", "BEGIN:VEVENT",
+    "UID:" + d.s + "-texasturf",
+    "DTSTAMP:" + d.s, "DTSTART:" + d.s, "DTEND:" + d.e,
+    "SUMMARY:" + title,
+    "DESCRIPTION:" + details.replace(/\n/g, "\\n"),
+    "LOCATION:TexasTurf (512) 714-2243",
+    "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+}
+
 (function bookingFlow() {
   const cards = document.querySelectorAll("[data-lead-card]");
   if (!cards.length) return;
@@ -349,8 +399,35 @@ const QUESTIONS = [
     const bAlt = book.querySelector("[data-book-alt]");
     const bAsap = book.querySelector("[data-book-asap]");
     const bDone = book.querySelector("[data-book-done]");
+    const bConfirmBtn = book.querySelector("[data-book-confirm]");
+    const confirmed = book.querySelector("[data-confirmed]");
+    const cTitle = book.querySelector("[data-confirmed-title]");
+    const cSub = book.querySelector("[data-confirmed-sub]");
+    const cGoogle = book.querySelector("[data-cal-google]");
+    const cIcs = book.querySelector("[data-cal-ics]");
+    const bNext = book.querySelector("[data-book-next]");
+
+    function showConfirmed(title, sub, ev) {
+      if (!confirmed) return;
+      cTitle.textContent = title;
+      cSub.textContent = sub || "";
+      if (ev && cGoogle && cIcs) {
+        cGoogle.href = googleCalUrl(ev);
+        cIcs.href = icsDataUrl(ev);
+        confirmed.querySelector(".confirmed__cal").hidden = false;
+      } else if (confirmed.querySelector(".confirmed__cal")) {
+        confirmed.querySelector(".confirmed__cal").hidden = true;
+      }
+      confirmed.hidden = false;
+      if (bConfirmBtn) bConfirmBtn.hidden = true;
+      if (bNext) bNext.hidden = true;
+      confirmed.setAttribute("tabindex", "-1");
+      confirmed.focus({ preventScroll: true });
+      confirmed.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    }
 
     let lead = null; // {name, phone, email, projectType, path}
+    let lastKind = "";
     let answers = {};
     let idx = 0;
 
@@ -380,8 +457,24 @@ const QUESTIONS = [
           '<p class="book__fallback">You\'re all set — we\'ll call you today to lock in a time that works.</p>';
       }
       bAlt.hidden = kind !== "Discovery call";
+      // only offer the manual confirm when a real calendar is embedded —
+      // with the fallback there is nothing for them to have booked
+      if (bConfirmBtn) bConfirmBtn.hidden = !url;
+      if (confirmed) confirmed.hidden = true;
+      if (bNext) bNext.hidden = false;
+      lastKind = kind;
       show("book");
       book.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    }
+
+    if (bConfirmBtn) {
+      bConfirmBtn.addEventListener("click", () => {
+        showConfirmed(
+          "You’re booked.",
+          "Google just emailed you the invite and it’s on your calendar. We’ll text you a " +
+            "reminder beforehand, and a TexasTurf specialist will be ready at your time."
+        );
+      });
     }
 
     if (bAsap) {
@@ -393,9 +486,21 @@ const QUESTIONS = [
         bAlt.hidden = true;
         bTitle.textContent = "We're on it.";
         bSub.textContent = "";
-        bDone.hidden = false;
-        bDone.textContent =
-          "Your request just hit our team's phones. Expect a call in the next few minutes.";
+        bDone.hidden = true;
+        const when = new Date(Date.now() + 30 * 60000);
+        showConfirmed(
+          "We’re on it.",
+          "Your request just hit our team’s phones — expect a call in the next few minutes. " +
+            "Add a reminder so you know to pick up.",
+          {
+            title: "TexasTurf is calling you",
+            details:
+              "You asked TexasTurf to call you as soon as possible.\n" +
+              "If you miss us, call back on (512) 714-2243.",
+            start: when,
+            mins: 15,
+          }
+        );
       });
     }
 
@@ -551,13 +656,16 @@ const QUESTIONS = [
   const handle = section.querySelector("[data-compare-handle]");
   const imgA = section.querySelector("[data-compare-a]");
   const imgB = section.querySelector("[data-compare-b]");
-  const labelA = section.querySelector("[data-compare-label-a]");
-  const labelB = section.querySelector("[data-compare-label-b]");
+  const tabs = [...section.querySelectorAll("[data-cmp-tab]")];
 
-  const PAIRS = [
-    { a: "assets/compare/before.jpg", b: "assets/compare/after.jpg", la: "Before", lb: "After" },
-    { a: "assets/compare/render.jpg", b: "assets/compare/real.jpg", la: "3D Design", lb: "Installed" },
-  ];
+  const PROJECTS = {
+    lawn: { before: "assets/compare/lawn-before.jpg", after: "assets/compare/lawn-after.jpg",
+            alt: "a patchy, half-dead Texas lawn" },
+    play: { before: "assets/compare/play-before.jpg", after: "assets/compare/play-after.jpg",
+            alt: "a bare dirt play area under a swing set" },
+    lot:  { before: "assets/compare/lot-before.jpg",  after: "assets/compare/lot-after.jpg",
+            alt: "a bare rocky lot behind a new build" },
+  };
 
   const canLoad = (src) =>
     new Promise((resolve) => {
@@ -567,31 +675,46 @@ const QUESTIONS = [
       t.src = src;
     });
 
-  (async () => {
-    // Probe the "after" image first and only fetch its partner if that hit —
-    // keeps the common no-photos case to 2 requests instead of 4.
-    let chosen = null;
-    for (const pair of PAIRS) {
-      if (!(await canLoad(pair.b))) continue;
-      if (!(await canLoad(pair.a))) continue;
-      chosen = pair;
-      break;
-    }
-    if (!chosen) return; // no pair available — leave the section hidden
+  let pos = 50;
+  const apply = () => {
+    frame.style.setProperty("--pos", pos + "%");
+    handle.setAttribute("aria-valuenow", Math.round(pos));
+    handle.setAttribute("aria-valuetext", Math.round(pos) + "% before");
+  };
 
-    imgA.src = chosen.a;
-    imgB.src = chosen.b;
-    labelA.textContent = chosen.la;
-    labelB.textContent = chosen.lb;
-    handle.setAttribute("aria-label", `Compare ${chosen.la.toLowerCase()} and ${chosen.lb.toLowerCase()}`);
+  function load(key) {
+    const p = PROJECTS[key];
+    if (!p) return;
+    imgA.src = p.before;
+    imgA.alt = "Before: " + p.alt;
+    imgB.src = p.after;
+    imgB.alt = "After: the same yard finished with TexasTurf";
+    tabs.forEach((t) => {
+      const on = t.dataset.cmpTab === key;
+      t.classList.toggle("is-on", on);
+      t.setAttribute("aria-selected", String(on));
+    });
+    pos = 50;
+    apply();
+  }
+
+  (async () => {
+    // only show the section for projects whose pair actually loads
+    const usable = [];
+    for (const key of Object.keys(PROJECTS)) {
+      const [okA, okB] = await Promise.all([canLoad(PROJECTS[key].before), canLoad(PROJECTS[key].after)]);
+      if (okA && okB) usable.push(key);
+    }
+    if (!usable.length) return; // nothing to show — stay hidden
+    tabs.forEach((t) => { if (!usable.includes(t.dataset.cmpTab)) t.remove(); });
+    if (usable.length < 2) section.querySelector(".cmp-tabs")?.remove();
+    load(usable[0]);
     section.hidden = false;
 
-    let pos = 50;
-    const apply = () => {
-      frame.style.setProperty("--pos", pos + "%");
-      handle.setAttribute("aria-valuenow", Math.round(pos));
-      handle.setAttribute("aria-valuetext", `${Math.round(pos)}% ${chosen.la}`);
-    };
+    tabs.forEach((t) =>
+      t.addEventListener("click", () => load(t.dataset.cmpTab))
+    );
+
     const setFromX = (clientX) => {
       const r = frame.getBoundingClientRect();
       if (!r.width) return; // never divide by zero — would set --pos to NaN
@@ -618,8 +741,6 @@ const QUESTIONS = [
       if (e.key === "Home") { pos = 0; apply(); e.preventDefault(); }
       if (e.key === "End") { pos = 100; apply(); e.preventDefault(); }
     });
-
-    apply();
   })();
 })();
 
@@ -871,6 +992,11 @@ const SIZE_BANDS = [
     const high = pick.sqft * t.high;
 
     const wrap = el("div", "quote");
+    const got = el("div", "quote__got");
+    got.innerHTML =
+      "<b>Got it — your details are with our team.</b> We'll reach out shortly to turn this " +
+      "into an exact quote. Keep an eye on your email and phone.";
+    wrap.appendChild(got);
     wrap.appendChild(el("p", "quote__eyebrow", "Your ballpark estimate"));
     const range = el("p", "quote__range");
     range.innerHTML = `${money(low)} <span>–</span> ${money(high)}`;

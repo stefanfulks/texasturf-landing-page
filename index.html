@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/styles.css?v=22">
+  <link rel="stylesheet" href="css/styles.css?v=24">
 
   <script type="application/ld+json">
   {
@@ -150,7 +150,7 @@
               </fieldset>
 
               <div class="reward" data-reward hidden>
-                <img class="reward__img" data-reward-img alt="" loading="lazy" decoding="async" hidden>
+                <span class="reward__media" data-reward-media hidden></span>
                 <div class="reward__body">
                   <p class="reward__label">Your project also includes</p>
                   <p class="reward__headline" data-reward-headline></p>
@@ -226,6 +226,32 @@
                 </button>
               </div>
               <p class="book__done" data-book-done hidden></p>
+              <button type="button" class="btn btn--solid book__confirm" data-book-confirm hidden>
+                I’ve booked my time
+              </button>
+              <div class="confirmed" data-confirmed hidden>
+                <span class="confirmed__mark" aria-hidden="true">✓</span>
+                <p class="confirmed__title" data-confirmed-title>You’re booked.</p>
+                <p class="confirmed__sub" data-confirmed-sub></p>
+                <div class="confirmed__cal">
+                  <a class="btn btn--outline-dark confirmed__btn" data-cal-google target="_blank" rel="noopener" href="#">
+                    Add to Google Calendar
+                  </a>
+                  <a class="btn btn--outline-dark confirmed__btn" data-cal-ics download="texasturf-appointment.ics" href="#">
+                    Add to Apple / Outlook
+                  </a>
+                </div>
+                <p class="confirmed__contact">Questions before then? Call <a href="tel:+15127142243">(512) 714-2243</a></p>
+              </div>
+              <div class="nextup" data-book-next>
+                <p class="nextup__title">What happens next</p>
+                <ol class="nextup__list">
+                  <li>You'll get a confirmation by email right away.</li>
+                  <li>We'll text you a reminder before your appointment.</li>
+                  <li>A TexasTurf specialist calls you at the time you picked.</li>
+                </ol>
+                <p class="nextup__fine">Need to change it? Call us at (512) 714-2243 — no problem at all.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -416,8 +442,14 @@
         <div class="section__head">
           <p class="kicker reveal" data-compare-kicker>The transformation</p>
           <h2 class="h2 reveal" data-compare-title>Drag to see the difference.</h2>
-          <p class="section__lede reveal" data-compare-lede>A real TexasTurf backyard putting green — the same yard, before and after.
-          Grab the handle and slide.</p>
+          <p class="section__lede reveal" data-compare-lede>Three real TexasTurf yards — the same spot, before and after.
+          Pick a project and drag the handle.</p>
+        </div>
+
+        <div class="cmp-tabs reveal" role="tablist" aria-label="Choose a project">
+          <button type="button" class="cmp-tab is-on" role="tab" aria-selected="true" data-cmp-tab="lawn">Patchy lawn</button>
+          <button type="button" class="cmp-tab" role="tab" aria-selected="false" data-cmp-tab="play">Play area</button>
+          <button type="button" class="cmp-tab" role="tab" aria-selected="false" data-cmp-tab="lot">Bare lot</button>
         </div>
 
         <figure class="compare__frame reveal" data-compare>
@@ -649,7 +681,7 @@
               </fieldset>
 
               <div class="reward" data-reward hidden>
-                <img class="reward__img" data-reward-img alt="" loading="lazy" decoding="async" hidden>
+                <span class="reward__media" data-reward-media hidden></span>
                 <div class="reward__body">
                   <p class="reward__label">Your project also includes</p>
                   <p class="reward__headline" data-reward-headline></p>
@@ -724,6 +756,32 @@
                 </button>
               </div>
               <p class="book__done" data-book-done hidden></p>
+              <button type="button" class="btn btn--solid book__confirm" data-book-confirm hidden>
+                I’ve booked my time
+              </button>
+              <div class="confirmed" data-confirmed hidden>
+                <span class="confirmed__mark" aria-hidden="true">✓</span>
+                <p class="confirmed__title" data-confirmed-title>You’re booked.</p>
+                <p class="confirmed__sub" data-confirmed-sub></p>
+                <div class="confirmed__cal">
+                  <a class="btn btn--outline-dark confirmed__btn" data-cal-google target="_blank" rel="noopener" href="#">
+                    Add to Google Calendar
+                  </a>
+                  <a class="btn btn--outline-dark confirmed__btn" data-cal-ics download="texasturf-appointment.ics" href="#">
+                    Add to Apple / Outlook
+                  </a>
+                </div>
+                <p class="confirmed__contact">Questions before then? Call <a href="tel:+15127142243">(512) 714-2243</a></p>
+              </div>
+              <div class="nextup" data-book-next>
+                <p class="nextup__title">What happens next</p>
+                <ol class="nextup__list">
+                  <li>You'll get a confirmation by email right away.</li>
+                  <li>We'll text you a reminder before your appointment.</li>
+                  <li>A TexasTurf specialist calls you at the time you picked.</li>
+                </ol>
+                <p class="nextup__fine">Need to change it? Call us at (512) 714-2243 — no problem at all.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -785,6 +843,6 @@
     <a class="sticky-cta__form btn btn--solid" href="#top" data-scroll-form>Claim my free estimate</a>
   </div>
 
-  <script type="module" src="js/main.js?v=22"></script>
+  <script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>

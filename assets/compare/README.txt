@@ -1,25 +1,15 @@
-BEFORE / AFTER SLIDER — drop two photos here and it goes live
-=============================================================
+BEFORE / AFTER SLIDER — three real TexasTurf projects
+=====================================================
 
-The "Drag to see the difference" section on the landing page stays HIDDEN
-until a matched pair exists. Add EITHER pair and it appears automatically:
+Files (all 1200x900, ~4:3):
+  lawn-before.jpg / lawn-after.jpg   patchy dead lawn  -> full green lawn
+  play-before.jpg / play-after.jpg   dirt play area    -> turf under the swing set
+  lot-before.jpg  / lot-after.jpg    bare rocky lot    -> big hill-country lawn
 
-  OPTION A (easiest — use phone photos)
-    before.jpg   the yard before we started (dirt, dead grass, old lawn)
-    after.jpg    the same yard finished
-    → labels show "Before" / "After"
+Labels on the page are generic ("Patchy lawn", "Play area", "Bare lot") rather
+than customer surnames, so no client is named publicly.
 
-  OPTION B (ties to the 3D design offer)
-    render.jpg   the 3D design we produced
-    real.jpg     the finished install
-    → labels show "3D Design" / "Installed"
-
-If both pairs exist, before/after wins.
-
-MAKE IT WORK:
-  • SAME camera angle in both shots — this is the whole trick
-  • Same aspect ratio, ideally 16:10 (e.g. 1600x1000)
-  • JPG, under ~400KB each
-
-Must be a real TexasTurf project. It is shown to customers as proof of our
-own work — no stock photos, no AI-generated "renders".
+To swap a project: replace the two files, keep the names. To add a fourth,
+add the pair here plus an entry in PROJECTS in js/main.js and a tab in
+index.html. Any project whose pair fails to load is dropped automatically,
+and the whole section stays hidden if none load.
