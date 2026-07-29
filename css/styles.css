@@ -1174,79 +1174,7 @@ a.proof__rating .proof__ratingtxt { border-bottom: 1px solid rgba(255,255,255,0.
    DESIGN → REALITY COMPARISON SLIDER
    ============================================================ */
 .compare[hidden] { display: none; }
-.compare__frame {
-  position: relative;
-  margin: 2.6rem auto 0;
-  max-width: 1000px;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-  background: var(--tint);
-  cursor: ew-resize;
-  touch-action: pan-y;
-  user-select: none;
-  --pos: 50%;
-}
-.compare__img {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  -webkit-user-drag: none;
-}
-.compare__clip {
-  position: absolute; inset: 0;
-  width: var(--pos);
-  overflow: hidden;
-  will-change: width;
-}
 /* the clipped layer must stay the frame's full width so it doesn't squash */
-.compare__clip .compare__img { width: min(1000px, 100vw); }
-.compare__tag {
-  position: absolute; top: 1rem;
-  padding: 0.42em 0.9em;
-  border-radius: 99px;
-  font-size: 0.7rem; font-weight: 800;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  backdrop-filter: blur(6px);
-  pointer-events: none;
-  transition: opacity 0.25s;
-}
-.compare__tag--l { left: 1rem; background: #101b12; color: var(--lime-bright); }
-.compare__tag--r { right: 1rem; background: #fff; color: var(--green-deep); }
-.compare__handle {
-  position: absolute; top: 0; bottom: 0;
-  left: var(--pos);
-  width: 3px;
-  margin-left: -1.5px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 0 1px rgba(16, 27, 18, 0.18), 0 0 18px rgba(0, 0, 0, 0.35);
-  cursor: ew-resize;
-  will-change: left;
-}
-.compare__handle:focus-visible { outline: 3px solid var(--lime-bright); outline-offset: 2px; }
-.compare__grip {
-  position: absolute; top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  display: grid; place-items: center;
-  width: 46px; height: 46px;
-  border-radius: 50%;
-  background: var(--lime);
-  color: var(--lime-ink);
-  font-size: 1.05rem; font-weight: 900;
-  letter-spacing: -0.06em;
-  box-shadow: 0 6px 18px rgba(16, 27, 18, 0.4);
-  animation: grip-nudge 3.6s var(--ease) 1s 3;
-}
-@keyframes grip-nudge {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); }
-  8%       { transform: translate(calc(-50% - 7px), -50%) scale(1.06); }
-  16%      { transform: translate(calc(-50% + 7px), -50%) scale(1.06); }
-  24%      { transform: translate(-50%, -50%) scale(1); }
-}
-.compare__frame.is-dragging .compare__grip { animation: none; }
-.compare__frame.is-dragging .compare__tag { opacity: 0.35; }
 
 /* ============================================================
    STICKY MOBILE CTA
@@ -1565,40 +1493,8 @@ html.capture-mode .hero__media img { animation: none; }
   font-size: 0.92rem; line-height: 1.5;
   color: var(--green-deep);
 }
-.nextup {
-  margin-top: 1.1rem;
-  padding: 0.95rem 1.05rem;
-  border-radius: 12px;
-  background: var(--tint);
-  border: 1px solid var(--line);
-}
-.nextup__title {
-  font-size: 0.7rem; font-weight: 800;
-  letter-spacing: 0.13em; text-transform: uppercase;
-  color: var(--lime-text);
-  margin-bottom: 0.5rem;
-}
-.nextup__list { display: grid; gap: 0.4rem; counter-reset: nx; }
-.nextup__list li {
-  position: relative; padding-left: 1.7rem;
-  font-size: 0.88rem; line-height: 1.45; color: var(--ink);
-  counter-increment: nx;
-}
-.nextup__list li::before {
-  content: counter(nx);
-  position: absolute; left: 0; top: 1px;
-  display: grid; place-items: center;
-  width: 18px; height: 18px;
-  border-radius: 50%;
-  background: var(--lime);
-  color: var(--lime-ink);
-  font-size: 0.62rem; font-weight: 900;
-}
-.nextup__fine { margin-top: 0.6rem; font-size: 0.78rem; color: var(--ink-soft); }
 
 /* ---------- booking confirmation ---------- */
-.book__confirm { width: 100%; justify-content: center; margin-top: 0.9rem; }
-.book__confirm[hidden] { display: none; }
 .confirmed[hidden] { display: none; }
 .confirmed {
   margin-top: 1rem;
@@ -1632,23 +1528,92 @@ html.capture-mode .hero__media img { animation: none; }
 }
 
 /* ---------- before/after project tabs ---------- */
-.cmp-tabs {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;
-  margin-top: 2rem;
+
+/* ============================================================
+   BEFORE / AFTER — three overlay sliders side by side
+   ============================================================ */
+.compare[hidden] { display: none; }
+.cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  margin-top: 2.6rem;
 }
-.cmp-tab {
-  padding: 0.55em 1.2em;
+.cmp { display: flex; flex-direction: column; gap: 0.7rem; }
+.cmp__frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--tint);
+  box-shadow: var(--shadow-md);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  --pos: 50%;
+}
+.cmp__img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* the clipped layer keeps the frame's full width so the two views stay
+   pixel-aligned — this is what makes it read as one photo transforming */
+.cmp__clip { position: absolute; inset: 0; width: var(--pos); overflow: hidden; will-change: width; }
+.cmp__clip .cmp__img { width: 100cqw; }
+.cmp__frame { container-type: inline-size; }
+.cmp__tag {
+  position: absolute; top: 0.7rem;
+  padding: 0.3em 0.7em;
   border-radius: 99px;
-  border: 1.5px solid var(--line);
-  background: var(--white);
-  font-size: 0.88rem; font-weight: 700;
+  font-size: 0.62rem; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.cmp__tag--l { left: 0.7rem; background: #101b12; color: var(--lime-bright); }
+.cmp__tag--r { right: 0.7rem; background: #fff; color: var(--green-deep); }
+.cmp__handle {
+  position: absolute; top: 0; bottom: 0;
+  left: var(--pos);
+  width: 3px; margin-left: -1.5px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(16, 27, 18, 0.2), 0 0 16px rgba(0, 0, 0, 0.35);
+  cursor: ew-resize;
+  will-change: left;
+}
+.cmp__handle:focus-visible { outline: 3px solid var(--lime-bright); outline-offset: 2px; }
+.cmp__grip {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid; place-items: center;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--lime); color: var(--lime-ink);
+  font-size: 0.9rem; font-weight: 900; letter-spacing: -0.06em;
+  box-shadow: 0 5px 14px rgba(16, 27, 18, 0.4);
+}
+.cmp__frame.is-dragging .cmp__tag { opacity: 0.3; }
+.cmp__cap {
+  font-size: 0.86rem; font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .cmp-grid { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
+}
+
+/* ---------- one short note under the calendar (no second confirmation) ---------- */
+.nextup {
+  margin-top: 0.9rem;
+  padding: 0.8em 0.95em;
+  border-radius: 11px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  font-size: 0.85rem; line-height: 1.5;
   color: var(--ink-soft);
-  transition: border-color 0.2s var(--ease), color 0.2s, background 0.2s, transform 0.2s var(--ease);
 }
-.cmp-tab:hover { border-color: var(--lime); color: var(--ink); transform: translateY(-2px); }
-.cmp-tab.is-on {
-  background: var(--green-deep);
-  border-color: var(--green-deep);
-  color: #fff;
-}
-.compare__frame { margin-top: 1.2rem; }
+.nextup[hidden] { display: none; }
+.nextup__fine { display: block; margin-top: 0.35rem; font-size: 0.8rem; color: #5f685f; }

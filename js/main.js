@@ -74,13 +74,13 @@ if (PARAMS.has("capture")) docEl.classList.add("capture-mode");
   const run = (el) => {
     const end = parseInt(el.dataset.count, 10);
     const start = parseInt(el.dataset.start || "0", 10);
-    if (REDUCED) { el.textContent = end; return; }
+    if (REDUCED) { el.textContent = end.toLocaleString("en-US"); return; }
     const DUR = 1500;
     const t0 = performance.now();
     (function tick(now) {
       const p = Math.min((now - t0) / DUR, 1);
       const eased = 1 - Math.pow(1 - p, 4);
-      el.textContent = Math.round(start + (end - start) * eased);
+      el.textContent = Math.round(start + (end - start) * eased).toLocaleString("en-US");
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   };
@@ -399,7 +399,6 @@ function icsDataUrl({ title, details, start, mins }) {
     const bAlt = book.querySelector("[data-book-alt]");
     const bAsap = book.querySelector("[data-book-asap]");
     const bDone = book.querySelector("[data-book-done]");
-    const bConfirmBtn = book.querySelector("[data-book-confirm]");
     const confirmed = book.querySelector("[data-confirmed]");
     const cTitle = book.querySelector("[data-confirmed-title]");
     const cSub = book.querySelector("[data-confirmed-sub]");
@@ -419,7 +418,6 @@ function icsDataUrl({ title, details, start, mins }) {
         confirmed.querySelector(".confirmed__cal").hidden = true;
       }
       confirmed.hidden = false;
-      if (bConfirmBtn) bConfirmBtn.hidden = true;
       if (bNext) bNext.hidden = true;
       confirmed.setAttribute("tabindex", "-1");
       confirmed.focus({ preventScroll: true });
@@ -457,24 +455,11 @@ function icsDataUrl({ title, details, start, mins }) {
           '<p class="book__fallback">You\'re all set — we\'ll call you today to lock in a time that works.</p>';
       }
       bAlt.hidden = kind !== "Discovery call";
-      // only offer the manual confirm when a real calendar is embedded —
-      // with the fallback there is nothing for them to have booked
-      if (bConfirmBtn) bConfirmBtn.hidden = !url;
       if (confirmed) confirmed.hidden = true;
       if (bNext) bNext.hidden = false;
       lastKind = kind;
       show("book");
       book.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
-    }
-
-    if (bConfirmBtn) {
-      bConfirmBtn.addEventListener("click", () => {
-        showConfirmed(
-          "You’re booked.",
-          "Google just emailed you the invite and it’s on your calendar. We’ll text you a " +
-            "reminder beforehand, and a TexasTurf specialist will be ready at your time."
-        );
-      });
     }
 
     if (bAsap) {
@@ -649,75 +634,45 @@ function icsDataUrl({ title, details, start, mins }) {
    Accepts either image pair; stays hidden unless one fully loads,
    so a missing pair never ships a broken section.
    ------------------------------------------------------------ */
-(function compareSlider() {
+(function compareSliders() {
   const section = document.getElementById("compare");
   if (!section) return;
-  const frame = section.querySelector("[data-compare]");
-  const handle = section.querySelector("[data-compare-handle]");
-  const imgA = section.querySelector("[data-compare-a]");
-  const imgB = section.querySelector("[data-compare-b]");
-  const tabs = [...section.querySelectorAll("[data-cmp-tab]")];
 
-  const PROJECTS = {
-    lawn: { before: "assets/compare/lawn-before.jpg", after: "assets/compare/lawn-after.jpg",
-            alt: "a patchy, half-dead Texas lawn" },
-    play: { before: "assets/compare/play-before.jpg", after: "assets/compare/play-after.jpg",
-            alt: "a bare dirt play area under a swing set" },
-    lot:  { before: "assets/compare/lot-before.jpg",  after: "assets/compare/lot-after.jpg",
-            alt: "a bare rocky lot behind a new build" },
+  const SRC = {
+    lawn: ["assets/compare/lawn-before.jpg", "assets/compare/lawn-after.jpg"],
+    play: ["assets/compare/play-before.jpg", "assets/compare/play-after.jpg"],
+    lot:  ["assets/compare/lot-before.jpg",  "assets/compare/lot-after.jpg"],
   };
 
-  const canLoad = (src) =>
-    new Promise((resolve) => {
-      const t = new Image();
-      t.onload = () => resolve(t.naturalWidth > 0);
-      t.onerror = () => resolve(false);
-      t.src = src;
-    });
+  let live = 0;
 
-  let pos = 50;
-  const apply = () => {
-    frame.style.setProperty("--pos", pos + "%");
-    handle.setAttribute("aria-valuenow", Math.round(pos));
-    handle.setAttribute("aria-valuetext", Math.round(pos) + "% before");
-  };
+  section.querySelectorAll("[data-cmp]").forEach((fig) => {
+    const key = fig.dataset.cmp;
+    const pair = SRC[key];
+    if (!pair) { fig.remove(); return; }
 
-  function load(key) {
-    const p = PROJECTS[key];
-    if (!p) return;
-    imgA.src = p.before;
-    imgA.alt = "Before: " + p.alt;
-    imgB.src = p.after;
-    imgB.alt = "After: the same yard finished with TexasTurf";
-    tabs.forEach((t) => {
-      const on = t.dataset.cmpTab === key;
-      t.classList.toggle("is-on", on);
-      t.setAttribute("aria-selected", String(on));
-    });
-    pos = 50;
-    apply();
-  }
+    const frame = fig.querySelector("[data-cmp-frame]");
+    const handle = fig.querySelector("[data-cmp-handle]");
+    const before = fig.querySelector("[data-cmp-before]");
+    const after = fig.querySelector("[data-cmp-after]");
 
-  (async () => {
-    // only show the section for projects whose pair actually loads
-    const usable = [];
-    for (const key of Object.keys(PROJECTS)) {
-      const [okA, okB] = await Promise.all([canLoad(PROJECTS[key].before), canLoad(PROJECTS[key].after)]);
-      if (okA && okB) usable.push(key);
-    }
-    if (!usable.length) return; // nothing to show — stay hidden
-    tabs.forEach((t) => { if (!usable.includes(t.dataset.cmpTab)) t.remove(); });
-    if (usable.length < 2) section.querySelector(".cmp-tabs")?.remove();
-    load(usable[0]);
-    section.hidden = false;
+    let failed = false;
+    const fail = () => { if (!failed) { failed = true; fig.remove(); } };
+    before.addEventListener("error", fail);
+    after.addEventListener("error", fail);
+    before.src = pair[0];
+    after.src = pair[1];
+    live += 1;
 
-    tabs.forEach((t) =>
-      t.addEventListener("click", () => load(t.dataset.cmpTab))
-    );
-
+    let pos = 50;
+    const apply = () => {
+      frame.style.setProperty("--pos", pos + "%");
+      handle.setAttribute("aria-valuenow", Math.round(pos));
+      handle.setAttribute("aria-valuetext", Math.round(pos) + "% before");
+    };
     const setFromX = (clientX) => {
       const r = frame.getBoundingClientRect();
-      if (!r.width) return; // never divide by zero — would set --pos to NaN
+      if (!r.width) return; // guard: zero width would make --pos NaN
       pos = Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100));
       apply();
     };
@@ -735,13 +690,17 @@ function icsDataUrl({ title, details, start, mins }) {
     frame.addEventListener("pointercancel", end);
 
     handle.addEventListener("keydown", (e) => {
-      const step = e.shiftKey ? 10 : 3;
+      const step = e.shiftKey ? 10 : 4;
       if (e.key === "ArrowLeft") { pos = Math.max(0, pos - step); apply(); e.preventDefault(); }
       if (e.key === "ArrowRight") { pos = Math.min(100, pos + step); apply(); e.preventDefault(); }
       if (e.key === "Home") { pos = 0; apply(); e.preventDefault(); }
       if (e.key === "End") { pos = 100; apply(); e.preventDefault(); }
     });
-  })();
+
+    apply();
+  });
+
+  if (live) section.hidden = false;
 })();
 
 /* ------------------------------------------------------------
